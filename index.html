@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slip Gaji - Klinik Sehat Afiah Medika (SAM)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #eef2f5;
+            color: #000;
+            padding: 15px;
+        }
+
+        /* ================= PANEL KONTROL (TIDAK DICETAK) ================= */
+        .control-panel {
+            background: #fff;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            max-width: 1150px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 12px;
+        }
+
+        .global-settings {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .global-settings input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+
+        .btn-print {
+            background-color: #198754;
+            color: white;
+            font-size: 15px;
+            padding: 10px 20px;
+        }
+        .btn-print:hover { background-color: #146c43; opacity: 1; }
+
+        .btn-save {
+            background-color: #0d6efd;
+            color: white;
+            font-size: 14px;
+            padding: 10px 18px;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .btn-save:hover { background-color: #0b5ed7; }
+        .btn-save:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-reset:hover { background-color: #bb2d3b; }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .logo-config {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: #fff3cd;
+            border: 1px solid #ffecb5;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+        }
+
+        /* ================= FORM TUNGGAL ================= */
+        .single-form-wrapper {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 16px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        @media (max-width: 820px) {
+            .single-form-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0d6efd;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .form-group label {
+            font-size: 11.5px;
+            color: #495057;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 7px 9px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 13px;
+            width: 100%;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 2px rgba(13,110,253,0.15);
+        }
+
+        /* Ringkasan Hitung di Form */
+        .summary-box {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .summary-table td {
+            padding: 4px 0;
+            border-bottom: 1px dashed #e9ecef;
+        }
+
+        .summary-table td:last-child {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .summary-total {
+            background: #e7f1ff;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #b6d4fe;
+            margin-bottom: 8px;
+        }
+
+        .summary-total .label-total {
+            font-size: 12px;
+            color: #084298;
+        }
+
+        .summary-total .nominal-total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+
+        .saved-info {
+            font-size: 12px;
+            color: #495057;
+            background: #f1f5f9;
+            padding: 8px 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .slot-counter {
+            font-weight: bold;
+            color: #198754;
+        }
+
+        /* ================= SEARCHABLE DROPDOWN NAMA ================= */
+        .searchable-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .searchable-select input {
+            padding-right: 26px;
+        }
+
+        .dropdown-arrow {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: #666;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #adb5bd;
+            border-radius: 5px;
+            max-height: 190px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+            margin-top: 2px;
+        }
+
+        .dropdown-menu.open {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 6px 9px;
+            font-size: 12.5px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f5;
+            line-height: 1.3;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover,
+        .dropdown-item.active {
+            background: #e7f1ff;
+            color: #0d6efd;
+            font-weight: bold;
+        }
+
+        .dropdown-item.selected {
+            background: #d1e7dd;
+            font-weight: bold;
+        }
+
+        .dropdown-empty {
+            padding: 8px;
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* ================= AREA CETAK (4 BARIS x 2 KOLOM) ================= */
+        .print-section-title {
+            max-width: 210mm;
+            margin: 0 auto 8px auto;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .print-area {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-auto-rows: 68.5mm;
+            column-gap: 10mm;
+            row-gap: 3mm;
+            max-width: 210mm;
+            margin: 0 auto;
+            background: transparent;
+            padding-left: 10mm; /* Ruang untuk logo di luar kotak kiri */
+            min-height: 100px;
+        }
+
+        .print-area.logo-inside {
+            column-gap: 3.5mm;
+            padding-left: 0;
+        }
+
+        .empty-placeholder {
+            grid-column: 1 / -1;
+            border: 2px dashed #ced4da;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 14px;
+            height: 68.5mm;
+            background: #fff;
+        }
+
+        .slip-slot {
+            position: relative;
+            height: 68.5mm;
+            overflow: visible;
+        }
+
+        /* ================= DESAIN SLIP GAJI ================= */
+        .slip-card {
+            border: 2px solid #000;
+            padding: 4px 8px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 9.8px;
+            height: 100%;
+            overflow: visible;
+            page-break-inside: avoid;
+            position: relative;
+        }
+
+        .slip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 2px;
+            min-height: 40px;
+        }
+
+        .logo-container {
+            width: 36px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .logo-outside {
+            position: absolute;
+            left: -11.2mm;
+            top: 2px;
+            width: 10mm;
+            height: 12.5mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .logo-outside .logo-svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .clinic-info {
+            flex: 1;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .clinic-name {
+            font-weight: bold;
+            font-size: 9.5px;
+            letter-spacing: 0.2px;
+        }
+
+        .clinic-address, .clinic-contact {
+            font-size: 7.3px;
+        }
+
+        .slip-title {
+            text-align: center;
+            font-family: "Times New Roman", Times, serif;
+            font-weight: bold;
+            font-size: 11.5px;
+            margin: 3px 0;
+            letter-spacing: 0.3px;
+        }
+
+        .slip-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-top: 2px;
+        }
+
+        .row {
+            display: flex;
+            align-items: flex-end;
+            font-size: 9.8px;
+            line-height: 1.2;
+            margin-bottom: 1.5px;
+        }
+
+        .label {
+            width: 82px;
+            flex-shrink: 0;
+        }
+
+        .colon {
+            width: 10px;
+            flex-shrink: 0;
+        }
+
+        .value {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            padding: 0 4px 1px 4px;
+            font-weight: bold;
+            min-height: 13.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .value-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+
+        .sign {
+            margin-left: auto;
+            font-weight: bold;
+            padding-left: 4px;
+        }
+
+        .accounting-row {
+            display: flex;
+            align-items: flex-end;
+            font-size: 9.8px;
+            line-height: 1.15;
+            margin-top: 1.5px;
+        }
+
+        .subtotal-line {
+            width: 130px;
+            border-bottom: 1.5px solid #000;
+            text-align: right;
+            padding-right: 4px;
+            font-weight: bold;
+            margin-left: 92px;
+        }
+
+        .asuransi-value {
+            width: 115px;
+            border-bottom: 1px solid #000;
+            text-align: right;
+            padding-right: 4px;
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        .asuransi-line-total {
+            width: 135px;
+            border-bottom: 1.5px solid #000;
+            text-align: right;
+            padding-right: 4px;
+            font-weight: bold;
+            margin-left: 92px;
+        }
+
+        .diterima-row {
+            margin-top: 3px;
+        }
+
+        .diterima-row .value {
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* Tombol aksi layar (Edit/Hapus pada kotak slip) */
+        .slip-actions {
+            position: absolute;
+            top: -11px;
+            right: 4px;
+            display: flex;
+            gap: 4px;
+            z-index: 20;
+        }
+
+        .slip-action-btn {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .slip-action-btn.edit {
+            color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .slip-action-btn.delete {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        /* ================= ATURAN PRINT ================= */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 5mm 4mm 4mm 5mm;
+            }
+
+            body {
+                background: #fff;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .control-panel,
+            .print-section-title,
+            .slip-actions {
+                display: none !important;
+            }
+
+            .print-area {
+                width: 100%;
+                max-width: 100%;
+                height: 288mm;
+                margin: 0;
+                row-gap: 3mm;
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+                grid-auto-rows: 1fr;
+                padding-left: 10mm;
+                column-gap: 10mm;
+            }
+
+            .print-area.logo-inside {
+                padding-left: 0;
+                column-gap: 3mm;
+            }
+
+            .slip-slot {
+                height: 100%;
+            }
+
+            .slip-card {
+                height: 100%;
+                border: 2px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANEL KONTROL & FORM TUNGGAL -->
+    <div class="control-panel">
+        <div class="control-header">
+            <div class="global-settings">
+                <strong>Periode Slip Gaji:</strong>
+                <input type="text" id="globalMonth" value="DESEMBER 2026" oninput="updateAllGlobalMonth()">
+                <button class="btn btn-print" onclick="window.print()">🖨️ CETAK SLIP GAJI (4x2)</button>
+                <button class="btn btn-reset" onclick="resetAllSlips()">🗑️ Kosongkan Semua Slot</button>
+            </div>
+        </div>
+
+        <!-- PENGATURAN POSISI LOGO -->
+        <div class="logo-config">
+            <strong>Posisi Logo SAM:</strong>
+            <label>
+                <input type="radio" name="logoPos" value="outside" checked onchange="changeLogoPosition()"> Di Luar Kotak (Kiri)
+            </label>
+            <label>
+                <input type="radio" name="logoPos" value="inside" onchange="changeLogoPosition()"> Di Dalam Kotak
+            </label>
+            <span style="color:#666; margin-left:auto;">*Logo permanen di dalam kode (tanpa upload)</span>
+        </div>
+
+        <!-- FORM INPUT TUNGGAL -->
+        <div class="single-form-wrapper">
+            <div>
+                <div class="form-title">
+                    <span id="formModeTitle">📝 Form Input Karyawan (Data Baru)</span>
+                    <span id="editingBadge" style="color:#dc3545; font-size:12px;"></span>
+                </div>
+
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label>Nama Karyawan (Ketik untuk cari)</label>
+                        <div class="searchable-select">
+                            <input type="text" id="inputNama" placeholder="🔍 Cari atau ketik nama karyawan..." autocomplete="off"
+                                onfocus="openDropdown()"
+                                oninput="onSearchInput(this.value)"
+                                onkeydown="onSearchKeyDown(event)">
+                            <span class="dropdown-arrow" onclick="toggleDropdown()">▼</span>
+                            <div class="dropdown-menu" id="dropdownMenu"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jabatan</label>
+                        <select id="inputJabatan" onchange="updateLiveSummary()">
+                            <option value="Dokter">Dokter</option>
+                            <option value="Perawat" selected>Perawat</option>
+                            <option value="Bidan">Bidan</option>
+                            <option value="Administrasi">Administrasi</option>
+                            <option value="Laboratorium">Laboratorium</option>
+                            <option value="Apoteker">Apoteker</option>
+                            <option value="IT">IT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bulan/Tahun (Opsional, ikuti global jika kosong)</label>
+                        <input type="text" id="inputBulan" placeholder="Ikuti Global" oninput="updateLiveSummary()">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gaji Pokok (Rp)</label>
+                        <input type="text" inputmode="numeric" id="inputGaji" placeholder="0" oninput="onNominalInput(this)">
+                    </div>
+                    <div class="form-group">
+                        <label>Jasa Pelayanan (Rp)</label>
+                        <input type="text" inputmode="numeric" id="inputJasa" placeholder="0" oninput="onNominalInput(this)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Reward Absen (Rp)</label>
+                        <input type="text" inputmode="numeric" id="inputReward" placeholder="0" oninput="onNominalInput(this)">
+                    </div>
+                    <div class="form-group">
+                        <label>Insentif (Rp)</label>
+                        <input type="text" inputmode="numeric" id="inputInsentif" placeholder="0" oninput="onNominalInput(this)">
+                    </div>
+                </div>
+
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label>Asuransi / Potongan (Rp)</label>
+                        <input type="text" inputmode="numeric" id="inputAsuransi" placeholder="0" oninput="onNominalInput(this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RINGKASAN & TOMBOL SIMPAN -->
+            <div class="summary-box">
+                <div>
+                    <div style="font-size:13px; font-weight:bold; margin-bottom:8px; color:#333;">Ringkasan Perhitungan (Live)</div>
+                    <table class="summary-table">
+                        <tr>
+                            <td>Gaji Pokok</td>
+                            <td id="sumGaji">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>Jasa Pelayanan</td>
+                            <td id="sumJasa">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>Reward Absen</td>
+                            <td id="sumReward">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>Insentif</td>
+                            <td id="sumInsentif">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold;">Subtotal</td>
+                            <td id="sumSubtotal">Rp 0</td>
+                        </tr>
+                        <tr>
+                            <td>Asuransi / Potongan</td>
+                            <td style="color:#dc3545;" id="sumAsuransi">Rp 0</td>
+                        </tr>
+                    </table>
+
+                    <div class="summary-total">
+                        <div class="label-total">DITERIMA BERSIH:</div>
+                        <div class="nominal-total" id="sumDiterima">Rp 0</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="saved-info">
+                        <span>Slot terisi di halaman ini:</span>
+                        <span class="slot-counter" id="slotCounter">0 / 8 Kotak</span>
+                    </div>
+                    <button class="btn btn-save" id="btnSave" onclick="simpanKeSlip()">➕ Simpan ke Slip (Kotak Berikutnya)</button>
+                    <button class="btn btn-secondary" id="btnCancelEdit" style="width:100%; margin-top:6px; display:none;" onclick="cancelEdit()">Batal Edit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AREA CETAK 4 BARIS x 2 KOLOM -->
+    <div class="print-section-title">
+        <span>Pratinjau Halaman Cetak (4 Baris × 2 Kolom = 8 Kotak)</span>
+        <span style="font-weight:normal; color:#666; font-size:12px;">*Kotak muncul satu per satu saat disimpan</span>
+    </div>
+
+    <div class="print-area" id="printArea"></div>
+
+    <script>
+        const MAX_SLIPS = 8;
+        const defaultMonth = "DESEMBER 2026";
+
+        const daftarKaryawan = [
+            "Dr. Pascal Maulana Efendi",
+            "Agus Mardianto, S.Kom",
+            "Shofi Nur Rizki, S.Kep., Ns.",
+            "Gading Nurhafiza Rachma, S.Keb., Bdn",
+            "Rizki Aulia Firnanda, A.Md.Kep",
+            "Sinta Aria Dewi, A.Md.Kep",
+            "Noer Ilma Silvia, A.Md.Keb.",
+            "Taufik Ashfatori, S.Kep",
+            "Riza Mas Yuniarsih, A.Md.Kep",
+            "Fatmala Fathul Huda, A.Md.Kep",
+            "Mukhammad Nur Salim",
+            "Lailatul Hikmah, S.Kep. Ns",
+            "Muhammad Abdilah, A.Md.Ak.",
+            "Dr. Med.Sc. Mas Adam Lukman Chaubah",
+            "Rini Casanofa, A.Md.Kep",
+            "Sri Hidayati",
+            "Oktafiyani, A.Md. AK",
+            "dr. Annis Ulana",
+            "Yeni Adelia, A.Md.Keb.",
+            "Mifrotul Rodia, S.Kep., Ns",
+            "Rahmaniah Agustinngrum, S.ST",
+            "Mega Rani Subagio, A.md.Kep",
+            "dr. Nurida Indahari",
+            "dr. Firsania Bunga Wardati",
+            "Tavana Jendry Nazara"
+        ];
+
+        // LOGO KLINIK SAM INLINE SVG (TANPA UPLOAD)
+        const samLogoSVG = `
+            <svg class="logo-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="101" cy="10" r="4.5" fill="#0d9b36"/>
+                <path d="M101 4 A6.5 6.5 0 1 0 107 12 A5 5 0 1 1 101 4 Z" fill="#0d9b36"/>
+                <circle cx="100" cy="19" r="2.8" fill="#0d9b36"/>
+                <path d="M84 42 C84 31, 95 26, 99 22 L101 22 C105 26, 116 31, 116 42 Z" fill="#0d9b36"/>
+                <path d="M106 26 C115 30, 117 38, 113 43" fill="none" stroke="#0d9b36" stroke-width="3" stroke-linecap="round"/>
+                <path d="M95 188 A75 75 0 1 1 163 156" fill="none" stroke="#0d9b36" stroke-width="12.5" stroke-linecap="butt"/>
+                <rect x="80" y="66" width="40" height="104" rx="19" fill="#006377"/>
+                <rect x="55" y="94" width="90" height="40" rx="19" fill="#006377"/>
+                <text x="100" y="123" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="25" fill="#d4f500" text-anchor="middle" letter-spacing="0.5">SAM</text>
+                <path d="M35 175 C46 204, 82 216, 116 205 C142 197, 157 172, 146 148 C148 173, 132 193, 102 198 C73 203, 48 191, 35 175 Z" fill="#b8f200"/>
+            </svg>
+        `;
+
+        // Array data slip yang sudah disimpan (maks 8)
+        let savedSlips = [];
+        let editIndex = -1; // -1 berarti tambah baru
+
+        // State dropdown
+        let dropdownOpen = false;
+        let filteredKaryawan = [...daftarKaryawan];
+        let activeDropdownIndex = -1;
+
+        // Format titik ribuan
+        function formatInputRibuan(val) {
+            const angka = String(val).replace(/\D/g, '');
+            if (!angka) return '';
+            return parseInt(angka, 10).toLocaleString('id-ID');
+        }
+
+        function parseRibuan(val) {
+            if (!val) return 0;
+            const bersih = String(val).replace(/\./g, '').replace(/[^0-9]/g, '');
+            return parseInt(bersih, 10) || 0;
+        }
+
+        function formatNumber(num) {
+            const val = Math.abs(Math.round(num || 0));
+            return val.toLocaleString('id-ID');
+        }
+
+        function tebakJabatan(nama) {
+            if (!nama) return "Perawat";
+            const n = nama.toLowerCase();
+            if (n.includes("dr.") || n.includes("dr ")) return "Dokter";
+            if (n.includes("bdn") || n.includes("keb")) return "Bidan";
+            if (n.includes("s.kom")) return "IT";
+            if (n.includes("md.ak") || n.includes("s.st") || n === "mukhammad nur salim" || n === "sri hidayati") return "Administrasi";
+            if (n.includes("kep") || n.includes("ns")) return "Perawat";
+            return "Perawat";
+        }
+
+        // ================= SEARCHABLE DROPDOWN =================
+        function renderDropdown(keyword = "") {
+            const menu = document.getElementById('dropdownMenu');
+            const q = keyword.trim().toLowerCase();
+            filteredKaryawan = daftarKaryawan.filter(nama =>
+                nama.toLowerCase().includes(q)
+            );
+            activeDropdownIndex = -1;
+
+            if (filteredKaryawan.length === 0) {
+                menu.innerHTML = `<div class="dropdown-empty">Nama tidak ditemukan (tetap bisa disimpan manual)</div>`;
+                return;
+            }
+
+            const currentVal = document.getElementById('inputNama').value;
+            let html = '';
+            filteredKaryawan.forEach((nama, idx) => {
+                const isSelected = (nama === currentVal) ? 'selected' : '';
+                html += `<div class="dropdown-item ${isSelected}" data-index="${idx}" 
+                            onmousedown="selectKaryawan('${nama.replace(/'/g, "\\'")}')">${nama}</div>`;
+            });
+            menu.innerHTML = html;
+        }
+
+        function openDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            renderDropdown("");
+            menu.classList.add('open');
+            dropdownOpen = true;
+        }
+
+        function closeDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            if (menu) menu.classList.remove('open');
+            dropdownOpen = false;
+            activeDropdownIndex = -1;
+        }
+
+        function toggleDropdown() {
+            if (dropdownOpen) {
+                closeDropdown();
+            } else {
+                document.getElementById('inputNama').focus();
+                openDropdown();
+            }
+        }
+
+        function onSearchInput(val) {
+            const menu = document.getElementById('dropdownMenu');
+            renderDropdown(val);
+            menu.classList.add('open');
+            dropdownOpen = true;
+        }
+
+        function selectKaryawan(nama) {
+            const input = document.getElementById('inputNama');
+            input.value = nama;
+            closeDropdown();
+            const jabSelect = document.getElementById('inputJabatan');
+            if (jabSelect) {
+                jabSelect.value = tebakJabatan(nama);
+            }
+        }
+
+        function onSearchKeyDown(event) {
+            const menu = document.getElementById('dropdownMenu');
+            const items = menu.querySelectorAll('.dropdown-item');
+
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                if (!dropdownOpen) openDropdown();
+                activeDropdownIndex = Math.min(activeDropdownIndex + 1, items.length - 1);
+                highlightItem(items, activeDropdownIndex);
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                activeDropdownIndex = Math.max(activeDropdownIndex - 1, 0);
+                highlightItem(items, activeDropdownIndex);
+            } else if (event.key === 'Enter') {
+                if (dropdownOpen && activeDropdownIndex >= 0 && items[activeDropdownIndex]) {
+                    event.preventDefault();
+                    const nama = filteredKaryawan[activeDropdownIndex];
+                    selectKaryawan(nama);
+                }
+            } else if (event.key === 'Escape') {
+                closeDropdown();
+            }
+        }
+
+        function highlightItem(items, idx) {
+            items.forEach((el, k) => {
+                el.classList.toggle('active', k === idx);
+                if (k === idx) el.scrollIntoView({ block: 'nearest' });
+            });
+        }
+
+        // ================= LIVE SUMMARY FORM =================
+        function onNominalInput(el) {
+            el.value = formatInputRibuan(el.value);
+            updateLiveSummary();
+        }
+
+        function updateLiveSummary() {
+            const gaji = parseRibuan(document.getElementById('inputGaji').value);
+            const jasa = parseRibuan(document.getElementById('inputJasa').value);
+            const reward = parseRibuan(document.getElementById('inputReward').value);
+            const insentif = parseRibuan(document.getElementById('inputInsentif').value);
+            const asuransi = parseRibuan(document.getElementById('inputAsuransi').value);
+
+            const subtotal = gaji + jasa + reward + insentif;
+            const netto = subtotal - asuransi;
+
+            document.getElementById('sumGaji').textContent = 'Rp ' + formatNumber(gaji);
+            document.getElementById('sumJasa').textContent = 'Rp ' + formatNumber(jasa);
+            document.getElementById('sumReward').textContent = 'Rp ' + formatNumber(reward);
+            document.getElementById('sumInsentif').textContent = 'Rp ' + formatNumber(insentif);
+            document.getElementById('sumSubtotal').textContent = 'Rp ' + formatNumber(subtotal);
+            document.getElementById('sumAsuransi').textContent = 'Rp ' + formatNumber(asuransi);
+            document.getElementById('sumDiterima').textContent = 'Rp ' + formatNumber(netto);
+        }
+
+        // ================= SIMPAN DATA KE SLOT =================
+        function simpanKeSlip() {
+            const nama = document.getElementById('inputNama').value.trim();
+            if (!nama) {
+                alert("Nama karyawan harus diisi atau dipilih terlebih dahulu!");
+                document.getElementById('inputNama').focus();
+                return;
+            }
+
+            // Jika sedang edit, izinkan ganti; jika tambah baru dan sudah 8, cegah
+            if (editIndex === -1 && savedSlips.length >= MAX_SLIPS) {
+                alert("8 kotak sudah penuh (1 halaman A4). Silakan cetak terlebih dahulu atau kosongkan/hapus slot.");
+                return;
+            }
+
+            const dataBaru = {
+                nama: nama,
+                jabatan: document.getElementById('inputJabatan').value,
+                bulan: document.getElementById('inputBulan').value.trim(),
+                gaji: parseRibuan(document.getElementById('inputGaji').value),
+                jasa: parseRibuan(document.getElementById('inputJasa').value),
+                reward: parseRibuan(document.getElementById('inputReward').value),
+                insentif: parseRibuan(document.getElementById('inputInsentif').value),
+                asuransi: parseRibuan(document.getElementById('inputAsuransi').value)
+            };
+
+            if (editIndex >= 0) {
+                savedSlips[editIndex] = dataBaru;
+                editIndex = -1;
+                document.getElementById('btnCancelEdit').style.display = 'none';
+                document.getElementById('editingBadge').textContent = '';
+                document.getElementById('formModeTitle').textContent = '📝 Form Input Karyawan (Data Baru)';
+            } else {
+                savedSlips.push(dataBaru);
+            }
+
+            // Reset form untuk input berikutnya
+            resetFormInput();
+            renderPrintArea();
+            updateSlotCounterAndButton();
+        }
+
+        function resetFormInput() {
+            document.getElementById('inputNama').value = '';
+            document.getElementById('inputBulan').value = '';
+            document.getElementById('inputGaji').value = '';
+            document.getElementById('inputJasa').value = '';
+            document.getElementById('inputReward').value = '';
+            document.getElementById('inputInsentif').value = '';
+            document.getElementById('inputAsuransi').value = '';
+            closeDropdown();
+            updateLiveSummary();
+            document.getElementById('inputNama').focus();
+        }
+
+        function updateSlotCounterAndButton() {
+            const count = savedSlips.length;
+            document.getElementById('slotCounter').textContent = `${count} / ${MAX_SLIPS} Kotak`;
+            const btnSave = document.getElementById('btnSave');
+            if (editIndex === -1 && count >= MAX_SLIPS) {
+                btnSave.disabled = true;
+                btnSave.textContent = 'Penuh (8/8) - Silakan Cetak atau Hapus Slot';
+            } else {
+                btnSave.disabled = false;
+                const nextSlot = editIndex >= 0 ? (editIndex + 1) : (count + 1);
+                btnSave.textContent = editIndex >= 0
+                    ? `💾 Simpan Perubahan (Slot #${nextSlot})`
+                    : `➕ Simpan ke Slip (Kotak #${nextSlot})`;
+            }
+        }
+
+        // ================= RENDER KOTAK CETAK =================
+        function renderPrintArea() {
+            const printArea = document.getElementById('printArea');
+            const pos = document.querySelector('input[name="logoPos"]:checked').value;
+            printArea.classList.toggle('logo-inside', pos === 'inside');
+
+            if (savedSlips.length === 0) {
+                printArea.innerHTML = `
+                    <div class="empty-placeholder">
+                        Belum ada slip. Isi form di atas lalu klik "Simpan ke Slip" — kotak akan muncul satu per satu (maks 8 kotak).
+                    </div>
+                `;
+                return;
+            }
+
+            const globalMonth = document.getElementById('globalMonth').value.trim();
+            let html = '';
+
+            savedSlips.forEach((data, i) => {
+                const subtotal = data.gaji + data.jasa + data.reward + data.insentif;
+                const netto = subtotal - data.asuransi;
+                const diterima = netto;
+                const bulanTampil = data.bulan || globalMonth;
+
+                const logoHTML = pos === 'inside'
+                    ? `<div class="logo-container">${samLogoSVG}</div>`
+                    : `<div class="logo-outside">${samLogoSVG}</div>`;
+
+                html += `
+                    <div class="slip-slot">
+                        ${pos === 'outside' ? logoHTML : ''}
+                        <div class="slip-card">
+                            <div class="slip-actions">
+                                <button class="slip-action-btn edit" onclick="editSlip(${i})" title="Edit slip ini">✎ Edit</button>
+                                <button class="slip-action-btn delete" onclick="hapusSlip(${i})" title="Hapus slip ini">✕</button>
+                            </div>
+                            <div>
+                                <div class="slip-header">
+                                    ${pos === 'inside' ? logoHTML : ''}
+                                    <div class="clinic-info">
+                                        <div class="clinic-name">KLINIK SEHAT AFIAH MEDIKA</div>
+                                        <div class="clinic-address">Alamat : JL. Krajan Barat RT.01 RW.01, Branang</div>
+                                        <div class="clinic-address">Kec. Lekok Kab. Pasuruan - Jawa Timur</div>
+                                        <div class="clinic-contact">HP. 0857-5112-3884 Email: sehatafiahmedika@gmail.com</div>
+                                    </div>
+                                </div>
+                                <div class="slip-title">SLIP GAJI ${bulanTampil}</div>
+                            </div>
+
+                            <div class="slip-body">
+                                <div class="row">
+                                    <span class="label">Nama</span>
+                                    <span class="colon">:</span>
+                                    <span class="value"><span class="value-text">${data.nama}</span></span>
+                                </div>
+                                <div class="row">
+                                    <span class="label">Jabatan</span>
+                                    <span class="colon">:</span>
+                                    <span class="value"><span class="value-text">${data.jabatan}</span></span>
+                                </div>
+                                <div class="row">
+                                    <span class="label">Gaji Pokok</span>
+                                    <span class="colon">:</span>
+                                    <span class="value">Rp <span>${formatNumber(data.gaji)}</span></span>
+                                </div>
+                                <div class="row">
+                                    <span class="label">Jasa Pelayanan</span>
+                                    <span class="colon">:</span>
+                                    <span class="value">Rp <span>${formatNumber(data.jasa)}</span> <span class="sign">-</span></span>
+                                </div>
+                                <div class="row">
+                                    <span class="label">Reward Absen</span>
+                                    <span class="colon">:</span>
+                                    <span class="value">Rp <span>${formatNumber(data.reward)}</span> <span class="sign">-</span></span>
+                                </div>
+                                <div class="row">
+                                    <span class="label">Insentif</span>
+                                    <span class="colon">:</span>
+                                    <span class="value">Rp <span>${formatNumber(data.insentif)}</span> <span class="sign">+</span></span>
+                                </div>
+                                <div class="accounting-row">
+                                    <div class="subtotal-line">Rp ${formatNumber(subtotal)} -</div>
+                                </div>
+                                <div class="row" style="margin-top:1px;">
+                                    <span class="label">Asuransi</span>
+                                    <span class="colon">:</span>
+                                    <div class="asuransi-value">Rp ${formatNumber(data.asuransi)} -</div>
+                                </div>
+                                <div class="accounting-row">
+                                    <div class="asuransi-line-total">Rp ${formatNumber(netto)} -</div>
+                                </div>
+                                <div class="row diterima-row">
+                                    <span class="label" style="font-weight:bold;">Diterima</span>
+                                    <span class="colon">:</span>
+                                    <span class="value">Rp <span>${formatNumber(diterima)}</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            printArea.innerHTML = html;
+        }
+
+        // ================= EDIT & HAPUS SLOT =================
+        function editSlip(idx) {
+            const data = savedSlips[idx];
+            if (!data) return;
+
+            editIndex = idx;
+            document.getElementById('inputNama').value = data.nama;
+            document.getElementById('inputJabatan').value = data.jabatan;
+            document.getElementById('inputBulan').value = data.bulan;
+            document.getElementById('inputGaji').value = data.gaji ? formatNumber(data.gaji) : '';
+            document.getElementById('inputJasa').value = data.jasa ? formatNumber(data.jasa) : '';
+            document.getElementById('inputReward').value = data.reward ? formatNumber(data.reward) : '';
+            document.getElementById('inputInsentif').value = data.insentif ? formatNumber(data.insentif) : '';
+            document.getElementById('inputAsuransi').value = data.asuransi ? formatNumber(data.asuransi) : '';
+
+            document.getElementById('formModeTitle').textContent = `✎ Mode Edit Kotak #${idx + 1}`;
+            document.getElementById('editingBadge').textContent = `Sedang mengedit Slot #${idx + 1}`;
+            document.getElementById('btnCancelEdit').style.display = 'block';
+
+            updateLiveSummary();
+            updateSlotCounterAndButton();
+            document.querySelector('.control-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            editIndex = -1;
+            document.getElementById('formModeTitle').textContent = '📝 Form Input Karyawan (Data Baru)';
+            document.getElementById('editingBadge').textContent = '';
+            document.getElementById('btnCancelEdit').style.display = 'none';
+            resetFormInput();
+            updateSlotCounterAndButton();
+        }
+
+        function hapusSlip(idx) {
+            if (!confirm(`Hapus slip milik "${savedSlips[idx].nama}"?`)) return;
+            savedSlips.splice(idx, 1);
+
+            if (editIndex === idx) {
+                cancelEdit();
+            } else if (editIndex > idx) {
+                editIndex--;
+            }
+
+            renderPrintArea();
+            updateSlotCounterAndButton();
+        }
+
+        function resetAllSlips() {
+            if (savedSlips.length === 0) return;
+            if (!confirm("Kosongkan semua 8 kotak slip?")) return;
+            savedSlips = [];
+            editIndex = -1;
+            document.getElementById('btnCancelEdit').style.display = 'none';
+            document.getElementById('formModeTitle').textContent = '📝 Form Input Karyawan (Data Baru)';
+            document.getElementById('editingBadge').textContent = '';
+            resetFormInput();
+            renderPrintArea();
+            updateSlotCounterAndButton();
+        }
+
+        function updateAllGlobalMonth() {
+            renderPrintArea();
+        }
+
+        function changeLogoPosition() {
+            renderPrintArea();
+        }
+
+        // Inisialisasi awal
+        window.onload = function() {
+            document.addEventListener('click', function(e) {
+                const wrapper = document.querySelector('.searchable-select');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    closeDropdown();
+                }
+            });
+            renderPrintArea();
+            updateSlotCounterAndButton();
+            updateLiveSummary();
+        };
+    </script>
+</body>
+</html>
